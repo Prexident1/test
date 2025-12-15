@@ -92,8 +92,10 @@ public class KeycloakTruststoresTests extends BaseOperatorTest {
         var kc = getTestKeycloakDeployment(false);
         deployKeycloak(k8sclient, kc, true);
 
-        assertTrue(k8sclient.pods().withName(kc.getMetadata().getName() + "-0").getLog()
-                .matches("Found the following truststore files in the truststore paths .*\\/var\\/run/secrets\\/kubernetes.io\\/serviceaccount\\/ca\\.crt.*"));
+        var logs = k8sclient.pods().withName(kc.getMetadata().getName() + "-0").getLog();
+
+        assertTrue(logs
+                .matches("Found the following truststore files in the truststore paths .*\\/var\\/run/secrets\\/kubernetes.io\\/serviceaccount\\/ca\\.crt.*"), "Full Logs: \n" + logs);
     }
 
     @DisabledIfApiServerTest
@@ -103,8 +105,10 @@ public class KeycloakTruststoresTests extends BaseOperatorTest {
         kc.getSpec().setAutomountServiceAccountToken(false);
         deployKeycloak(k8sclient, kc, true);
 
-        assertFalse(k8sclient.pods().withName(kc.getMetadata().getName() + "-0").getLog()
-                .matches("Found the following truststore files in the truststore paths .*\\/var\\/run/secrets\\/kubernetes.io\\/serviceaccount\\/ca\\.crt.*"));
+        var logs = k8sclient.pods().withName(kc.getMetadata().getName() + "-0").getLog();
+
+        assertFalse(logs
+                .matches("Found the following truststore files in the truststore paths .*\\/var\\/run/secrets\\/kubernetes.io\\/serviceaccount\\/ca\\.crt.*"), "Full Logs: \n" + logs);
     }
 
 }
