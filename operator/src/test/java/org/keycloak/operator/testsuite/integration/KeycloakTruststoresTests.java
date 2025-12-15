@@ -94,8 +94,8 @@ public class KeycloakTruststoresTests extends BaseOperatorTest {
 
         var logs = k8sclient.pods().withName(kc.getMetadata().getName() + "-0").getLog();
 
-        assertTrue(logs
-                .matches("Found the following truststore files in the truststore paths .*\\/var\\/run/secrets\\/kubernetes.io\\/serviceaccount\\/ca\\.crt.*"), "Full Logs: \n" + logs);
+        assertTrue(logs.matches("(?s).*Found the following truststore files in the truststore paths .*\\/var\\/run\\/secrets\\/kubernetes\\.io\\/serviceaccount\\/ca\\.crt.*"),
+                "Full Logs: \n" + logs);
     }
 
     @DisabledIfApiServerTest
@@ -107,8 +107,8 @@ public class KeycloakTruststoresTests extends BaseOperatorTest {
 
         var logs = k8sclient.pods().withName(kc.getMetadata().getName() + "-0").getLog();
 
-        assertFalse(logs
-                .matches("Found the following truststore files in the truststore paths .*\\/var\\/run/secrets\\/kubernetes.io\\/serviceaccount\\/ca\\.crt.*"), "Full Logs: \n" + logs);
+        assertFalse(logs.matches("(?s).*Found the following truststore files in the truststore paths .*\\/var\\/run\\/secrets\\/kubernetes\\.io\\/serviceaccount\\/ca\\.crt.*"),
+                "Full Logs: \n" + logs);
     }
 
 }
