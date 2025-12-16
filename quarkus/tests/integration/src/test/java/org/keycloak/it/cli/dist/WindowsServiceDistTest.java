@@ -116,7 +116,7 @@ public class WindowsServiceDistTest {
         rawDist.setProperty("log-file", distPath.resolve("log").resolve("keycloak.log").toString());
 
         // Create the service with custom name and display name
-        CLIResult createResult = rawDist.run("service", "create",
+        CLIResult createResult = rawDist.run("tools", "win-service", "create",
                 "--name=" + testServiceName,
                 "--display-name=" + customDisplayName,
                 "--description=" + customDescription,
@@ -148,7 +148,7 @@ public class WindowsServiceDistTest {
         assertFalse(isKeycloakAccessible(), "Keycloak should not be accessible after service stop");
 
         // Test service delete
-        CLIResult deleteResult = rawDist.run("service", "delete", "--name=" + testServiceName);
+        CLIResult deleteResult = rawDist.run("tools", "win-service", "delete", "--name=" + testServiceName);
         assertEquals(0, deleteResult.exitCode(), "Service deletion failed: " + deleteResult.getOutput());
         assertThat(deleteResult.getOutput(), containsString("deleted successfully"));
         serviceCreated = false;
@@ -238,7 +238,7 @@ public class WindowsServiceDistTest {
     }
 
     private void deleteService() {
-        rawDist.run("service", "delete", "--name=" + testServiceName);
+        rawDist.run("tools", "win-service", "delete", "--name=" + testServiceName);
     }
 
     private boolean isServiceCreated(String serviceName) {

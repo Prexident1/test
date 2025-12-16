@@ -45,7 +45,8 @@ import org.keycloak.quarkus.runtime.cli.command.AbstractCommand;
 import org.keycloak.quarkus.runtime.cli.command.AbstractNonServerCommand;
 import org.keycloak.quarkus.runtime.cli.command.Build;
 import org.keycloak.quarkus.runtime.cli.command.Main;
-import org.keycloak.quarkus.runtime.cli.command.Service;
+import org.keycloak.quarkus.runtime.cli.command.Tools;
+import org.keycloak.quarkus.runtime.cli.command.WinService;
 import org.keycloak.quarkus.runtime.configuration.ConfigArgsConfigSource;
 import org.keycloak.quarkus.runtime.configuration.Configuration;
 import org.keycloak.quarkus.runtime.configuration.DisabledMappersInterceptor;
@@ -629,19 +630,22 @@ public class Picocli {
         cmd.setErr(getErrWriter());
         cmd.setOut(getOutWriter());
 
-        hidePlatformSpecificCommands(cmd);
+        removePlatformSpecificCommands(cmd);
 
         return cmd;
     }
 
     /**
-     * Hides platform specific commands that should not be shown on certain platforms
+     * Removes platform-specific commands on non-applicable platforms
      */
-    private void hidePlatformSpecificCommands(CommandLine cmd) {
-        if (Service.shouldBeHidden()) {
-            CommandLine serviceCmd = cmd.getSubcommands().get(Service.NAME);
-            if (serviceCmd != null) {
-                serviceCmd.getCommandSpec().usageMessage().hidden(true);
+    private void removePlatformSpecificCommands(CommandLine cmd) {
+        if (!Environment.isWindows()) {
+            CommandLine toolsCmd = cmd.getSubcommands().get(Tools.NAME);
+            if (toolsCmd != null) {
+                CommandLine winServiceCmd = toolsCmd.getSubcommands().get(WinService.NAME);
+                if (winServiceCmd != null) {
+                    toolsCmd.getCommandSpec().removeSubcommand(WinService.NAME);
+                }
             }
         }
     }

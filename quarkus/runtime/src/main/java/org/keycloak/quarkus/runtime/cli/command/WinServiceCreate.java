@@ -32,7 +32,7 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = ServiceCreate.NAME,
+@Command(name = WinServiceCreate.NAME,
         header = "Create a Keycloak Windows service.",
         description = {
             "%nCreate a Windows service that runs Keycloak using 'kc.bat start'.",
@@ -53,7 +53,7 @@ import picocli.CommandLine.Option;
                 + "      $ ${PARENT-COMMAND-FULL-NAME:-$PARENTCOMMAND} ${COMMAND-NAME} --name=my-keycloak%n%n"
                 + "  Create with dependencies on other services:%n%n"
                 + "      $ ${PARENT-COMMAND-FULL-NAME:-$PARENTCOMMAND} ${COMMAND-NAME} --depends-on=\"postgresql-x64-15;Tcpip\"%n"})
-public class ServiceCreate extends AbstractCommand {
+public class WinServiceCreate extends AbstractCommand {
 
     public static final String NAME = "create";
 

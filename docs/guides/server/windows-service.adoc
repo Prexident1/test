@@ -30,16 +30,16 @@ bin/kc.bat build --db=postgres
 
 == Creating the Service
 
-Keycloak includes a `service` subcommand to simplify service creation and deletion.
+Keycloak includes a `tools win-service` subcommand to simplify service creation and deletion.
 
 [source,bash]
 ----
-bin\kc.bat service create --help
+bin\kc.bat tools win-service create --help
 ----
 
 [source,bash]
 ----
-bin\kc.bat service delete --help
+bin\kc.bat tools win-service delete --help
 ----
 
 === Examples
@@ -48,42 +48,42 @@ Create a basic service (runs as Local System by default):
 
 [source,bash]
 ----
-bin\kc.bat service create --name keycloak
+bin\kc.bat tools win-service create --name keycloak
 ----
 
 Manual startup and longer stop timeout:
 
 [source,bash]
 ----
-bin\kc.bat service create --startup=manual --stop-timeout=60
+bin\kc.bat tools win-service create --startup=manual --stop-timeout=60
 ----
 
 Delayed auto-start:
 
 [source,bash]
 ----
-bin\kc.bat service create --startup=delayed
+bin\kc.bat tools win-service create --startup=delayed
 ----
 
 Custom display name:
 
 [source,bash]
 ----
-bin\kc.bat service create --name=my-keycloak --display-name="My Keycloak Server"
+bin\kc.bat tools win-service create --name=my-keycloak --display-name="My Keycloak Server"
 ----
 
 Use `--depends-on` to ensure required Windows services start before Keycloak (for example, a local database). By default Apache Commons Daemon may add `Tcpip` and `Afd` network dependencies.
 
 [source,bash]
 ----
-bin\kc.bat service create --depends-on="postgresql-x64-15;Tcpip;Afd"
+bin\kc.bat tools win-service create --depends-on="postgresql-x64-15;Tcpip;Afd"
 ----
 
 The default is to run the service as the Local System account - `--service-user` and `--service-password` can be omitted (recommended). To run as a specific user, the account must have the "Log on as a service" right.
 
 [source,bash]
 ----
-bin\kc.bat service create --service-user="DOMAIN\Username" --service-password="password"
+bin\kc.bat tools win-service create --service-user="DOMAIN\Username" --service-password="password"
 ----
 
 You can supply the service password securely via an environment variable, which is recommended:
@@ -91,7 +91,7 @@ You can supply the service password securely via an environment variable, which 
 [source,bash]
 ----
 set KC_SERVICE_PASSWORD=s3cret
-bin\kc.bat service create --service-user="DOMAIN\Username"
+bin\kc.bat tools win-service create --service-user="DOMAIN\Username"
 ----
 
 Start the service:
@@ -112,7 +112,7 @@ Delete the service:
 
 [source,bash]
 ----
-bin\kc.bat service delete --name keycloak
+bin\kc.bat tools win-service delete --name keycloak
 ----
 
 Check status using the Windows Services console (`services.msc`).

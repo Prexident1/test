@@ -29,10 +29,10 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = ServiceDelete.NAME,
+@Command(name = WinServiceDelete.NAME,
         header = "Delete Keycloak Windows service.",
         description = {
-                "%nRemove Keycloak Windows service created with 'kc.bat service create'.",
+                "%nRemove Keycloak Windows service created with 'kc.bat tools win-service create'.",
                 "",
                 "This command requires prunsrv.exe to be present in the bin directory."
         },
@@ -41,7 +41,7 @@ import picocli.CommandLine.Option;
                 + "      $ ${PARENT-COMMAND-FULL-NAME:-$PARENTCOMMAND} ${COMMAND-NAME}%n%n"
                 + "  Delete a custom-named service:%n%n"
                 + "      $ ${PARENT-COMMAND-FULL-NAME:-$PARENTCOMMAND} ${COMMAND-NAME} --name=my-keycloak%n"})
-public class ServiceDelete extends AbstractCommand {
+public class WinServiceDelete extends AbstractCommand {
 
     public static final String NAME = "delete";
 

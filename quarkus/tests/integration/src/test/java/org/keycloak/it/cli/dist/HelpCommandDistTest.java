@@ -17,12 +17,8 @@
 
 package org.keycloak.it.cli.dist;
 
-import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -31,7 +27,6 @@ import org.keycloak.it.junit5.extension.DistributionTest;
 import org.keycloak.it.junit5.extension.RawDistOnly;
 import org.keycloak.it.utils.KeycloakDistribution;
 import org.keycloak.quarkus.runtime.Environment;
-import org.keycloak.quarkus.runtime.cli.Picocli;
 import org.keycloak.quarkus.runtime.cli.command.BootstrapAdmin;
 import org.keycloak.quarkus.runtime.cli.command.BootstrapAdminService;
 import org.keycloak.quarkus.runtime.cli.command.BootstrapAdminUser;
@@ -50,7 +45,6 @@ import org.approvaltests.Approvals;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import picocli.CommandLine;
 
 import static org.keycloak.quarkus.runtime.cli.command.AbstractAutoBuildCommand.OPTIMIZED_BUILD_OPTION_LONG;
 
@@ -225,59 +219,13 @@ public class HelpCommandDistTest {
             output = output.replaceAll(Pattern.quote("data\\log\\"), "data/log/");
             // line wrap which looks differently due to ".bat" vs. ".sh"
             output = output.replaceAll("including\nbuild ", "including build\n");
+            // win-service command only present on Windows, remove for cross-platform comparison
+            output = output.replaceAll("(?m)^ {4}win-service\\s+.*\\R", "");
+            output = output.replaceAll("(?m)^ {6}create\\s+Create a Keycloak Windows service\\.\\R", "");
+            output = output.replaceAll("(?m)^ {6}delete\\s+Delete Keycloak Windows service\\.\\R", "");
         }
 
-        CommandLine cmd = createCommandLine();
-        // Determine which commands are hidden
-        List<String> hiddenCommands = getHiddenCommandRegexes(cmd);
-
-        if (!hiddenCommands.isEmpty()) {
-            verifyWithHiddenCommands(output, hiddenCommands);
-        } else {
-            verifyStandard(output);
-        }
-    }
-
-    private CommandLine createCommandLine() {
-        try {
-            Method method = Picocli.class.getDeclaredMethod("createCommandLine", List.class);
-            method.setAccessible(true);
-            return (CommandLine) method.invoke(new Picocli(), Collections.emptyList());
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to create CommandLine via reflection", e);
-        }
-    }
-
-    private List<String> getHiddenCommandRegexes(CommandLine cmd) {
-        List<String> regexes = new ArrayList<>();
-        for (CommandLine sub : cmd.getSubcommands().values()) {
-            if (sub.getCommandSpec().usageMessage().hidden()) {
-                for (String name : sub.getCommandSpec().names()) {
-                    regexes.add("(?m)^  " + Pattern.quote(name) + ".*\\R");
-                }
-                for (CommandLine subSub : sub.getSubcommands().values()) {
-                    for (String name : subSub.getCommandSpec().names()) {
-                        regexes.add("(?m)^    " + Pattern.quote(name) + ".*\\R");
-                    }
-                }
-            }
-        }
-        return regexes;
-    }
-
-    private void verifyWithHiddenCommands(String output, List<String> hiddenCommandRegexes) {
-        File approvedFile = Approvals.createApprovalNamer().getApprovedFile(".txt");
-        try {
-            String expected = FileUtils.readFileToString(approvedFile, StandardCharsets.UTF_8);
-            expected = expected.replace("\r\n", "\n");
-            output = output.replace("\r\n", "\n");
-            for (String regex : hiddenCommandRegexes) {
-                expected = expected.replaceAll(regex, "");
-            }
-            MatcherAssert.assertThat(output.trim(), Matchers.equalTo(expected.trim()));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read approved file", e);
-        }
+        verifyStandard(output);
     }
 
     private void verifyStandard(String output) {

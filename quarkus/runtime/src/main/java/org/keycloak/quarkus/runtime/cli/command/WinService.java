@@ -17,22 +17,13 @@
 
 package org.keycloak.quarkus.runtime.cli.command;
 
-import org.keycloak.quarkus.runtime.Environment;
-
 import picocli.CommandLine.Command;
 
-@Command(name = Service.NAME,
+@Command(name = WinService.NAME,
         description = "Manage Keycloak as a Windows service.",
-        subcommands = {ServiceCreate.class, ServiceDelete.class})
-public class Service {
+        subcommands = {WinServiceCreate.class, WinServiceDelete.class})
+public class WinService {
 
-    public static final String NAME = "service";
-
-    /**
-     * Returns true if this command should be hidden (i.e., on non-Windows platforms).
-     */
-    public static boolean shouldBeHidden() {
-        return !Environment.isWindows();
-    }
+    public static final String NAME = "win-service";
 
 }
