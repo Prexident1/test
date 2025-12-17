@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import org.keycloak.Config;
+import org.keycloak.common.Profile;
 import org.keycloak.config.CachingOptions;
 import org.keycloak.marshalling.Marshalling;
 import org.keycloak.models.sessions.infinispan.InfinispanUserSessionProviderFactory;
@@ -507,6 +508,12 @@ public final class CacheConfigurator {
             case OFFLINE_USER_SESSION_CACHE_NAME:
                 if (clustered) {
                     builder.clustering().cacheMode(CacheMode.DIST_SYNC).hash().numOwners(1);
+
+                    if (Profile.isFeatureEnabled(Profile.Feature.PERSISTENT_USER_SESSIONS)) {
+                        // Disable state-transfer when persistent-user-sessions are configured to reduce the overhead of
+                        // new nodes joining
+                        builder.clustering().stateTransfer().fetchInMemoryState(false);
+                    }
                 }
                 builder.memory().maxCount(SESSIONS_CACHE_DEFAULT_MAX);
                 return builder;
