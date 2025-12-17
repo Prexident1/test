@@ -1,0 +1,54 @@
+name: Setup Apache Commons Daemon (Procrun)
+description: Download and cache Apache Commons Daemon prunsrv.exe for Windows service tests
+
+inputs:
+  version:
+    description: Apache Commons Daemon version
+    required: false
+    default: "1.5.1"
+
+outputs:
+  prunsrv-path:
+    description: Path to the prunsrv.exe executable
+    value: ${{ steps.setup.outputs.prunsrv-path }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      id: cache
+      name: Cache Apache Commons Daemon
+      with:
+        path: ${{ runner.temp }}/commons-daemon
+        key: commons-daemon-${{ inputs.version }}-windows-amd64
+
+    - name: Download Apache Commons Daemon
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        $version = "${{ inputs.version }}"
+        $downloadUrl = "https://downloads.apache.org/commons/daemon/binaries/windows/commons-daemon-${version}-bin-windows.zip"
+        $zipPath = Join-Path "${{ runner.temp }}" "commons-daemon.zip"
+        $extractPath = Join-Path "${{ runner.temp }}" "commons-daemon"
+
+        Write-Host "Downloading Apache Commons Daemon $version from $downloadUrl"
+        Invoke-WebRequest -Uri $downloadUrl -OutFile $zipPath -UseBasicParsing
+
+        Write-Host "Extracting to $extractPath"
+        Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force
+        Remove-Item $zipPath -Force
+
+    - name: Setup environment
+      id: setup
+      shell: pwsh
+      run: |
+        $prunsrvPath = "${{ runner.temp }}/commons-daemon/amd64/prunsrv.exe"
+
+        if (-not (Test-Path $prunsrvPath)) {
+          Write-Error "prunsrv.exe not found at $prunsrvPath"
+          exit 1
+        }
+
+        Write-Host "Apache Commons Daemon prunsrv.exe found at: $prunsrvPath"
+        echo "COMMONS_DAEMON_HOME=${{ runner.temp }}/commons-daemon/amd64" >> $env:GITHUB_ENV
+        echo "prunsrv-path=$prunsrvPath" >> $env:GITHUB_OUTPUT

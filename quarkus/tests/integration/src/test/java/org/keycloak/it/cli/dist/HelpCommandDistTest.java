@@ -20,13 +20,13 @@ package org.keycloak.it.cli.dist;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 import org.keycloak.it.junit5.extension.CLIResult;
 import org.keycloak.it.junit5.extension.DistributionTest;
 import org.keycloak.it.junit5.extension.RawDistOnly;
 import org.keycloak.it.utils.KeycloakDistribution;
+import org.keycloak.quarkus.runtime.Environment;
 import org.keycloak.quarkus.runtime.cli.command.BootstrapAdmin;
 import org.keycloak.quarkus.runtime.cli.command.BootstrapAdminService;
 import org.keycloak.quarkus.runtime.cli.command.BootstrapAdminUser;
@@ -45,7 +45,6 @@ import org.approvaltests.Approvals;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.OS;
 
 import static org.keycloak.quarkus.runtime.cli.command.AbstractAutoBuildCommand.OPTIMIZED_BUILD_OPTION_LONG;
 
@@ -193,7 +192,7 @@ public class HelpCommandDistTest {
             for (String cmd : List.of("", "start", "start-dev", "build")) {
                 String debugOption = "--debug";
 
-                if (OS.WINDOWS.isCurrentOs()) {
+                if (Environment.isWindows()) {
                     debugOption = "--debug=8787";
                 }
 
@@ -213,16 +212,23 @@ public class HelpCommandDistTest {
                 .replaceAll("((Disables|Enables) a set of one or more features. Possible values are: )[^.]{30,}", "$1<...>")
                 .replaceAll("(create a metric.\\s+Possible values are:)[^.]{30,}.[^.]*.", "$1<...>");
 
-        String osName = System.getProperty("os.name");
-        if(osName.toLowerCase(Locale.ROOT).contains("windows")) {
+        if (Environment.isWindows()) {
             // On Windows, all output should have at least one "kc.bat" in it.
             MatcherAssert.assertThat(output, Matchers.containsString("kc.bat"));
             output = output.replaceAll("kc.bat", "kc.sh");
             output = output.replaceAll(Pattern.quote("data\\log\\"), "data/log/");
             // line wrap which looks differently due to ".bat" vs. ".sh"
             output = output.replaceAll("including\nbuild ", "including build\n");
+            // win-service command only present on Windows, remove for cross-platform comparison
+            output = output.replaceAll("(?m)^ {4}win-service\\s+.*\\R", "");
+            output = output.replaceAll("(?m)^ {6}create\\s+Create a Keycloak Windows service\\.\\R", "");
+            output = output.replaceAll("(?m)^ {6}delete\\s+Delete Keycloak Windows service\\.\\R", "");
         }
 
+        verifyStandard(output);
+    }
+
+    private void verifyStandard(String output) {
         try {
             Approvals.verify(output);
         } catch (Error cause) {
