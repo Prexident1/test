@@ -666,8 +666,6 @@
       "name": "sample-realm-group"
     }
   ],
-
-
   "clientScopeMappings": {
     "test-app": [
       {
@@ -686,7 +684,6 @@
       }
     ]
   },
-
   "internationalizationEnabled": true,
   "supportedLocales": ["en", "de"],
   "defaultLocale": "en",
